@@ -26,6 +26,12 @@
   --clash-tint: light-dark(#fce9e6, #42221f);
   --on-clash: light-dark(#ffffff, #2b0d0a);
 
+  --class-1: light-dark(#0f7a68, #38b89f);
+  --class-2: light-dark(#2459a6, #86b6f5);
+  --class-3: light-dark(#7a3f9e, #cfa5ee);
+  --class-4: light-dark(#4a5a71, #c3cedd);
+  --on-class: light-dark(#ffffff, #0b1a24);
+
   --font-text: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", sans-serif;
   --font-sign: Bahnschrift, "DIN Alternate", "Franklin Gothic Medium", "Nimbus Sans Narrow", sans-serif-condensed,
     sans-serif;
@@ -860,9 +866,161 @@ main {
   color: var(--ink-soft);
 }
 
-.overview {
+.schedule {
   container-type: inline-size;
   margin-block-start: 2rem;
+}
+
+.schedule-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+
+.schedule-terms {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem 1.75rem;
+  margin-block-start: 1.25rem;
+}
+
+.schedule-terms h3 {
+  font-size: var(--size-label);
+}
+
+.schedule-fact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.125rem 1rem;
+  color: var(--ink-soft);
+  font-size: var(--size-second);
+}
+
+.schedule-print-year {
+  display: none;
+}
+
+.schedule-fact .verdict {
+  color: var(--ink);
+}
+
+.schedule-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem 1.25rem;
+  margin-block-start: 1rem;
+  color: var(--ink-soft);
+  font-size: var(--size-small);
+}
+
+.schedule-key li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.schedule-swatch,
+.timetable-entry {
+  --tone: var(--class-1);
+  border: 1px solid var(--tone);
+  border-radius: 4px;
+  background: var(--tone);
+  color: var(--on-class);
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.schedule-swatch {
+  flex: none;
+  inline-size: 1.375rem;
+  block-size: 0.875rem;
+}
+
+.timetable-entry[data-tone="1"] {
+  --tone: var(--class-2);
+}
+
+.timetable-entry[data-tone="2"] {
+  --tone: var(--class-3);
+}
+
+.timetable-entry[data-tone="3"] {
+  --tone: var(--class-4);
+}
+
+.schedule-swatch[data-few],
+.timetable-entry[data-few] {
+  border-style: dashed;
+  border-width: 2px;
+  background: var(--paper);
+  color: var(--tone);
+}
+
+.schedule-swatch[data-kind="meeting"],
+.timetable-entry[data-kind="meeting"] {
+  border-color: var(--over-tint);
+  background: var(--over-tint);
+  color: var(--over-ink);
+}
+
+.timetable {
+  margin-block-start: 0.75rem;
+}
+
+.timetable-hours,
+.timetable-day[data-empty="true"] {
+  display: none;
+}
+
+.timetable-days,
+.timetable-entries {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timetable-days {
+  gap: 0.75rem;
+}
+
+.timetable-entries {
+  gap: 0.25rem;
+}
+
+.timetable-day h4 {
+  margin-block-end: 0.25rem;
+  font-size: var(--size-second);
+}
+
+.timetable-entry {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  column-gap: 0.75rem;
+  padding: 0.375rem 0.625rem;
+  font-size: var(--size-second);
+  line-height: 1.35;
+}
+
+.timetable-name {
+  grid-column: 2;
+  font-weight: 600;
+}
+
+.timetable-time {
+  grid-area: 1 / 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.timetable-weeks {
+  grid-column: 2;
+}
+
+.overview {
+  container-type: inline-size;
+  margin-block-start: 2.5rem;
 }
 
 .overview h2 {
@@ -2175,6 +2333,13 @@ main {
   }
 }
 
+@media (max-width: 26rem) {
+  .schedule .segments {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 @media screen and (max-width: 719px) {
   .toolbar-buttons .button {
     padding-inline: 0.625rem;
@@ -2316,9 +2481,116 @@ main {
 }
 
 @container (min-width: 34rem) {
+  .timetable {
+    --hour: 2.5rem;
+    --day-name: 1.5rem;
+
+    display: grid;
+    grid-template-columns: 1.625rem minmax(0, 1fr);
+    padding-block-end: 0.5rem;
+  }
+
+  .timetable-hours {
+    position: relative;
+    display: block;
+    margin-block-start: var(--day-name);
+    color: var(--ink-soft);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+
+  .timetable-hours span {
+    position: absolute;
+    inset-block-start: calc(var(--from) * var(--hour) - 0.375rem);
+    inset-inline-end: 0.5rem;
+  }
+
+  .timetable-days {
+    grid-template-columns: repeat(var(--weekdays), minmax(0, 1fr));
+    gap: 0;
+  }
+
+  .timetable-day,
+  .timetable-day[data-empty="true"] {
+    display: block;
+  }
+
+  .timetable-day h4 {
+    block-size: var(--day-name);
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: var(--size-small);
+    font-weight: 400;
+    line-height: 1.2;
+    text-align: center;
+  }
+
+  .timetable-entries {
+    position: relative;
+    display: block;
+    block-size: calc(var(--hours) * var(--hour) + 1px);
+    background: repeating-linear-gradient(var(--rule) 0 1px, var(--well) 1px var(--hour));
+  }
+
+  .timetable-entry {
+    position: absolute;
+    inset-block-start: calc(var(--from) * var(--hour) + 1px);
+    inset-inline-start: calc(var(--lane) * 100% / var(--lanes) + 2px);
+    display: block;
+    inline-size: calc(100% / var(--lanes) - 4px);
+    block-size: calc(var(--length) * var(--hour));
+    min-block-size: 1.25rem;
+    overflow: hidden;
+    padding: 0.0625rem 0.3125rem;
+    font-size: 0.75rem;
+    line-height: 1.15;
+    hyphens: auto;
+  }
+
+  .timetable-name {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--name-lines);
+  }
+
+  .timetable-time,
+  .timetable-weeks {
+    display: block;
+  }
+
+  .timetable-time[data-short],
+  .timetable-entry[data-kind="meeting"] .timetable-time {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .timetable-entry[data-kind="meeting"] {
+    padding-block: 0;
+    text-align: center;
+  }
+
+  .timetable-entry[data-kind="meeting"] .timetable-name {
+    display: block;
+    font-weight: 400;
+    line-height: 1.125rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   .overview-terms {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1rem 1.5rem;
+  }
+}
+
+@container (min-width: 58rem) {
+  .schedule-terms {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -2726,6 +2998,9 @@ main {
 
 @media (forced-colors: active) {
   .cell,
+  .schedule-swatch,
+  .timetable-entries,
+  .timetable-entry,
   .weeks,
   .flexibility,
   .share-bar,
@@ -2769,6 +3044,7 @@ main {
   .app-header,
   .document-bar,
   .settings,
+  .schedule .field,
   .overview-key,
   .toolbar,
   .module-actions,
@@ -2792,7 +3068,12 @@ main {
     break-after: avoid;
   }
 
-  .term {
+  .schedule-print-year {
+    display: block;
+  }
+
+  .term,
+  .schedule-terms article {
     break-inside: avoid;
   }
 

@@ -34,21 +34,6 @@ export type ClashView = {
   weeks: number;
 };
 
-export type YearView =
-  | { kind: "no-data"; year: string; missing: string[] }
-  | {
-      kind: "scored";
-      year: string;
-      days: DayNumber[];
-      dayTimes: { day: DayNumber; start: string; end: string }[];
-      verdict: "fits" | "too-many-days" | "clash";
-      clashes: ClashView[];
-      workHours: number;
-      busiestWeekHours: number;
-      occasionalDays: { day: DayNumber; weeks: number }[];
-      meetingHits: MeetingHitView[];
-    };
-
 export type SessionView = {
   activity: string;
   day: DayNumber;
@@ -56,6 +41,24 @@ export type SessionView = {
   end: string;
   weeks: number;
 };
+
+export type ClassView = SessionView & { module: string };
+
+export type YearView =
+  | { kind: "no-data"; year: string; missing: string[] }
+  | {
+      kind: "scored";
+      year: string;
+      days: DayNumber[];
+      dayTimes: { day: DayNumber; start: string; end: string }[];
+      classes: ClassView[];
+      verdict: "fits" | "too-many-days" | "clash";
+      clashes: ClashView[];
+      workHours: number;
+      busiestWeekHours: number;
+      occasionalDays: { day: DayNumber; weeks: number }[];
+      meetingHits: MeetingHitView[];
+    };
 
 export type ModuleView = {
   code: string;
@@ -106,6 +109,7 @@ export type PlanView = {
   meetings: MeetingView[];
   classStyle: ClassStyle;
   dataCapturedAt: string;
+  timetableYears: string[];
 };
 
 export type CandidateView = {

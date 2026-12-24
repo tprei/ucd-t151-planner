@@ -4,6 +4,7 @@ import { formatDate } from "./format.ts";
 import { ModulePicker } from "./module-picker.tsx";
 import { PlanSettings } from "./plan-settings.tsx";
 import { PlanToolbar } from "./plan-toolbar.tsx";
+import { Schedule } from "./schedule.tsx";
 import { TermSection, termTitleId } from "./term-section.tsx";
 import type { DayNumber, PickerView, PlannerActions, PlanView, TermId, TermView } from "./view-models.ts";
 import { ViolationList } from "./violation-list.tsx";
@@ -102,6 +103,12 @@ export function PlanScreen({ plan, picker, isEdited, actions, onOpenMeetings }: 
       </div>
       <div class="plan-main">
         <ViolationList violations={plan.planViolations} />
+        <Schedule
+          terms={plan.terms}
+          timetableYears={plan.timetableYears}
+          weekdays={weekdays}
+          meetings={plan.meetings}
+        />
         <RecordOverview
           terms={plan.terms}
           weekdays={weekdays}

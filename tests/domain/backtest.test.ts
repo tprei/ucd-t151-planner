@@ -82,6 +82,7 @@ describe("modules without sessions", () => {
         kind: "scored",
         days: [],
         dayTimes: [],
+        classes: [],
         occasionalDays: [],
         clashes: [],
         workHours: 0,
@@ -128,6 +129,18 @@ describe("class times on campus days", () => {
         { day: 1, start: "13:00", end: "17:50" },
         { day: 3, start: "16:00", end: "17:50" },
         { day: 4, start: "16:00", end: "17:50" },
+      ],
+    });
+  });
+});
+
+describe("classes to attend", () => {
+  test("COMP30940 COMP47460 list each class with its module and number of weeks in 2026/2027", () => {
+    expect(run("COMP30940 COMP47460", "Autumn", "2026/2027")).toMatchObject({
+      classes: [
+        { module: "COMP30940", activity: "Lecture", day: 1, start: "16:00", end: "17:50", weeks: 11 },
+        { module: "COMP30940", activity: "Tutorial", day: 4, start: "16:00", end: "17:50", weeks: 4 },
+        { module: "COMP47460", activity: "Tutorial", day: 5, start: "13:00", end: "14:50", weeks: 2 },
       ],
     });
   });

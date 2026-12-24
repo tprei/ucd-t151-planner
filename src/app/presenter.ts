@@ -120,6 +120,7 @@ function yearView(year: AcademicYear, result: YearResult, maxDays: number): Year
     year,
     days: result.days,
     dayTimes: result.dayTimes,
+    classes: result.classes,
     verdict,
     clashes: result.clashes.map(({ modules: pair, day, start, end, weeks }) => ({
       modules: pair,
@@ -232,6 +233,7 @@ export function presentPlan(plan: Plan, preferences: Preferences): PlanView {
     meetings: preferences.meetings,
     classStyle: preferences.classStyle,
     dataCapturedAt: catalogue.generatedAt,
+    timetableYears: catalogue.timetableYears,
   };
 }
 

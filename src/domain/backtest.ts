@@ -24,12 +24,15 @@ export type MeetingHit = { meeting: Meeting; weeks: number };
 
 export type DayTimes = { day: Session["day"]; start: string; end: string };
 
+export type AttendedClass = DayTimes & { module: string; activity: string; weeks: number };
+
 export type YearResult =
   | { kind: "no-data"; missing: string[] }
   | {
       kind: "scored";
       days: Session["day"][];
       dayTimes: DayTimes[];
+      classes: AttendedClass[];
       occasionalDays: { day: Session["day"]; weeks: number }[];
       clashes: Clash[];
       workHours: number;
@@ -422,6 +425,20 @@ function timesOn(days: Session["day"][], slots: Slot[]): DayTimes[] {
   });
 }
 
+function attendedClasses(set: Module[], slots: Slot[][]): AttendedClass[] {
+  return slots
+    .flatMap((attended, index) => attended.map((slot) => ({ slot, module: set[index]!.code })))
+    .sort((a, b) => a.slot.day - b.slot.day || a.slot.start - b.slot.start)
+    .map(({ slot: { activity, day, start, end, weeks }, module }) => ({
+      module,
+      activity,
+      day,
+      start: clockTime(start),
+      end: clockTime(end),
+      weeks: weeks.length,
+    }));
+}
+
 function listMeetingHits(slots: Slot[], meetings: Meeting[]): MeetingHit[] {
   const masks = meetingWeekMasks(slots, meetings);
   return meetings.flatMap((meeting, index) => {
@@ -444,6 +461,7 @@ export function backtestSet(
     kind: "scored",
     days: selection.days,
     dayTimes: timesOn(selection.days, attended),
+    classes: attendedClasses(set, selection.slots),
     occasionalDays: occasionalDays(attended),
     clashes: listClashes(set, selection.slots),
     ...workHoursIn(attended, work),
