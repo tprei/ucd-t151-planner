@@ -2,6 +2,7 @@ import { Fragment, type ComponentChildren } from "preact";
 import { useId, useState } from "preact/hooks";
 import {
   countOf,
+  formatHourSpan,
   formatYear,
   NOT_PLANNED,
   summariseRecord,
@@ -63,10 +64,14 @@ function Cell({ mark, children }: { mark: Mark; children?: ComponentChildren }) 
 function RecordDay({ year, day }: { year: ScoredYear; day: DayNumber }) {
   const mark = markFor(year, day);
   if (mark !== "occasional") {
+    const times = year.dayTimes.find((entry) => entry.day === day);
     return (
       <td class="record-day">
         <Cell mark={mark} />
-        <span class="sr-only">{MARK_TEXT[mark]}</span>
+        <span class="sr-only">
+          {MARK_TEXT[mark]}
+          {times && `, ${times.start} to ${times.end}`}
+        </span>
       </td>
     );
   }
@@ -246,7 +251,6 @@ export function RecordOverview({ terms, weekdays, maxDays, hasMeetings, onOpenTe
         {terms.map((term) => (
           <li key={term.id}>
             <button type="button" class="overview-term" onClick={() => onOpenTerm(term.id)}>
-              <OverviewGrid term={term} weekdays={weekdays} />
               <span class="overview-text">
                 <span class="overview-label">{term.label}</span>
                 {term.modules.length === 0 ? (
@@ -263,13 +267,14 @@ export function RecordOverview({ terms, weekdays, maxDays, hasMeetings, onOpenTe
                   </span>
                 )}
               </span>
+              <OverviewGrid term={term} weekdays={weekdays} />
             </button>
           </li>
         ))}
       </ul>
       <div class="overview-key">
         <p>
-          Each row is a past year, oldest first. Each column is a weekday, from Monday.
+          10–17 means the first class starts at 10:00 and the last ends by 17:00. There can be free hours in between.
           {hasMeetings && " Your meetings do not change these results. Each term below lists the overlaps."}
         </p>
         <ul>
@@ -305,10 +310,29 @@ function OverviewGrid({ term, weekdays }: { term: TermView; weekdays: readonly D
   if (term.modules.length === 0) return <span class="overview-unplanned" aria-hidden="true" />;
   return (
     <span class="overview-grid" style={{ "--weekdays": weekdays.length }} aria-hidden="true">
-      {term.years.map((year) => {
-        if (year.kind === "no-data") return <span key={year.year} class="cell cell-missing" />;
-        return weekdays.map((day) => <Cell key={`${year.year} ${day}`} mark={markFor(year, day)} />);
-      })}
+      <span />
+      {weekdays.map((day) => (
+        <span key={day} class="overview-day">
+          {WEEKDAY_SHORT[day]}
+        </span>
+      ))}
+      {term.years.map((year) => (
+        <Fragment key={year.year}>
+          <span class="overview-year">{formatYear(year.year)}</span>
+          {year.kind === "no-data" ? (
+            <span class="cell cell-missing">No timetable</span>
+          ) : (
+            weekdays.map((day) => {
+              const times = year.dayTimes.find((entry) => entry.day === day);
+              return (
+                <Cell key={day} mark={markFor(year, day)}>
+                  {times && formatHourSpan(times)}
+                </Cell>
+              );
+            })
+          )}
+        </Fragment>
+      ))}
     </span>
   );
 }

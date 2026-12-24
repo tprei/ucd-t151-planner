@@ -81,6 +81,7 @@ describe("modules without sessions", () => {
       expect(run("STAT40800", "Autumn", year)).toEqual({
         kind: "scored",
         days: [],
+        dayTimes: [],
         occasionalDays: [],
         clashes: [],
         workHours: 0,
@@ -117,6 +118,18 @@ describe("overlaps inside one module", () => {
     const result = backtestSet([requireModule("STAT40700")], "Autumn", year, WORK, [meeting]);
     if (result.kind !== "scored") throw new Error("Expected a score");
     expect(result.meetingHits.map((hit) => hit.weeks)).toEqual([4]);
+  });
+});
+
+describe("class times on campus days", () => {
+  test("COMP30690 COMP30940 span the first start to the last end of each day in 2026/2027", () => {
+    expect(run("COMP30690 COMP30940", "Autumn", "2026/2027")).toMatchObject({
+      dayTimes: [
+        { day: 1, start: "13:00", end: "17:50" },
+        { day: 3, start: "16:00", end: "17:50" },
+        { day: 4, start: "16:00", end: "17:50" },
+      ],
+    });
   });
 });
 

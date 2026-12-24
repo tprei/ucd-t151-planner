@@ -119,6 +119,7 @@ function yearView(year: AcademicYear, result: YearResult, maxDays: number): Year
     kind: "scored",
     year,
     days: result.days,
+    dayTimes: result.dayTimes,
     verdict,
     clashes: result.clashes.map(({ modules: pair, day, start, end, weeks }) => ({
       modules: pair,

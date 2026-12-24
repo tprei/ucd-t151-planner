@@ -40,6 +40,7 @@ export type YearView =
       kind: "scored";
       year: string;
       days: DayNumber[];
+      dayTimes: { day: DayNumber; start: string; end: string }[];
       verdict: "fits" | "too-many-days" | "clash";
       clashes: ClashView[];
       workHours: number;

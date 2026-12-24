@@ -22,11 +22,14 @@ export type Meeting = {
 
 export type MeetingHit = { meeting: Meeting; weeks: number };
 
+export type DayTimes = { day: Session["day"]; start: string; end: string };
+
 export type YearResult =
   | { kind: "no-data"; missing: string[] }
   | {
       kind: "scored";
       days: Session["day"][];
+      dayTimes: DayTimes[];
       occasionalDays: { day: Session["day"]; weeks: number }[];
       clashes: Clash[];
       workHours: number;
@@ -408,6 +411,17 @@ function occasionalDays(slots: Slot[]): { day: Session["day"]; weeks: number }[]
   });
 }
 
+function timesOn(days: Session["day"][], slots: Slot[]): DayTimes[] {
+  return days.map((day) => {
+    const attended = slots.filter((slot) => slot.day === day);
+    return {
+      day,
+      start: clockTime(Math.min(...attended.map((slot) => slot.start))),
+      end: clockTime(Math.max(...attended.map((slot) => slot.end))),
+    };
+  });
+}
+
 function listMeetingHits(slots: Slot[], meetings: Meeting[]): MeetingHit[] {
   const masks = meetingWeekMasks(slots, meetings);
   return meetings.flatMap((meeting, index) => {
@@ -429,6 +443,7 @@ export function backtestSet(
   return {
     kind: "scored",
     days: selection.days,
+    dayTimes: timesOn(selection.days, attended),
     occasionalDays: occasionalDays(attended),
     clashes: listClashes(set, selection.slots),
     ...workHoursIn(attended, work),

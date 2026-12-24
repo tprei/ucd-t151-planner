@@ -98,6 +98,11 @@ export function formatYear(academicYear: string): string {
   return academicYear.replace(/\/\d{2}(\d{2})$/, "/$1");
 }
 
+export function formatHourSpan({ start, end }: { start: string; end: string }): string {
+  const lastHour = Number(end.slice(0, 2)) + (end.endsWith(":00") ? 0 : 1);
+  return `${Number(start.slice(0, 2))}–${lastHour}`;
+}
+
 export function formatNumberRange(range: { min: number; max: number }, digits: number): string {
   const min = range.min.toFixed(digits);
   const max = range.max.toFixed(digits);
